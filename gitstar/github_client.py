@@ -41,24 +41,26 @@ class GitHubClient:
         return self._get(f"/users/{username}")
 
     def get_user_repos(self, username: str, sort: str = "stars") -> List[Dict]:
-        """Get user's repositories."""
+        """Fetch all pages, ranking by stars locally when requested."""
         repos = []
         page = 1
-        while len(repos) < 100:  # Limit to 100 repos
+        while True:
             response = self._get(
                 f"/users/{username}/repos",
                 params={
-                    "sort": sort,
-                    "per_page": 30,
+                    "sort": "full_name" if sort == "stars" else sort,
+                    "per_page": 100,
                     "page": page,
                     "type": "owner"
                 }
             )
-            if not response:
-                break
             repos.extend(response)
+            if len(response) < 100:
+                break
             page += 1
-        return repos[:100]
+        if sort == "stars":
+            repos.sort(key=lambda repo: repo.get("stargazers_count", 0), reverse=True)
+        return repos
 
     def get_user_events(self, username: str) -> List[Dict]:
         """Get user's public events."""
