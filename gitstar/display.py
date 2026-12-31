@@ -70,7 +70,7 @@ def display_repos_table(repos: List[Dict], limit: int = 10) -> None:
 
     for repo in repos[:limit]:
         lang = repo.get("language", "N/A")
-        desc = repo.get("description", "")[:40] or "No description"
+        desc = (repo.get("description") or "No description")[:40]
 
         table.add_row(
             f"[link={repo['html_url']}]{repo['name']}[/link]",
